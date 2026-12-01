@@ -70,11 +70,11 @@ def elabora_testo_aule(testo_grezzo, solo_prese=False):
 
 # --- SCRAPING SWAS ---
 def ottieni_aule_swas(solo_prese=False):
-    url = "https://www.swas.polito.it/dotnet/orari_lezione_pub/ricercaaulelibereperfasceorarie.aspx"
+    url = "https://www.swas.polito.it/dotnet/orari_lezione_pub/mobile/ricerca_aule_libere.aspx"
     headers = { "User-Agent": "Mozilla/5.0" }
 
     try:
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=15)
         if response.status_code != 200: 
             return "⚠️ Errore sito Polito."
 
@@ -103,9 +103,13 @@ def ottieni_aule_swas(solo_prese=False):
             riga_padre = span_aula.find_parent('tr')
             orario = "??"
             if riga_padre:
-                celle = riga_padre.find_all('td')
-                if celle: 
-                    orario = celle[0].text.strip()
+                span_orario = riga_padre.find('span', id=re.compile("lbl_FasciaOraria"))
+                if span_orario:
+                    orario = span_orario.text.strip()
+                else:
+                    celle = riga_padre.find_all('td')
+                    if celle: 
+                        orario = celle[0].text.strip()
 
             # --- LA RIGA CRUCIALE ERA QUI SOTTO ---
             # Passiamo il parametro solo_prese anche alla funzione che pulisce il testo

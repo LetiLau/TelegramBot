@@ -11,13 +11,13 @@ def scarica_dati_swas():
     Restituisce un dizionario:
     { "14:30-16:00": ["Aula 1", "Aula 3"], ... }
     """
-    url = "https://www.swas.polito.it/dotnet/orari_lezione_pub/ricercaaulelibereperfasceorarie.aspx"
+    url = "https://www.swas.polito.it/dotnet/orari_lezione_pub/mobile/ricerca_aule_libere.aspx"
     headers = { "User-Agent": "Mozilla/5.0" }
     
     dati_orari = {} 
     
     try:
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=15)
         if response.status_code != 200: return None
         
         soup = BeautifulSoup(response.text, 'html.parser')
@@ -30,10 +30,14 @@ def scarica_dati_swas():
             # Trova orario risalendo alla riga
             riga_padre = span_aula.find_parent('tr')
             if riga_padre:
-                celle = riga_padre.find_all('td')
-                if celle:
-                    orario = celle[0].text.strip()
-                    
+                span_orario = riga_padre.find('span', id=re.compile("lbl_FasciaOraria"))
+                if span_orario:
+                    orario = span_orario.text.strip()
+                else:
+                    celle = riga_padre.find_all('td')
+                    orario = celle[0].text.strip() if celle else ""
+
+                if orario:
                     # Pulizia lista
                     lista_sporca = testo_aule.split(',')
                     lista_pulita = [a.strip() for a in lista_sporca if a.strip()]
