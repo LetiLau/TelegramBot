@@ -1,7 +1,5 @@
 import asyncio
 import os
-import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
 from dotenv import load_dotenv
 
 # Calcola dinamicamente la cartella esatta in cui si trova questo file (main_hub.py)
@@ -22,27 +20,9 @@ from appunti_bot import logic as appunti_logic
 #from oracle_logic.oracle_cloud_worker import oracle_cloud_worker
 
 
-# --- SERVER FAKE PER RENDER (Uno solo per tutti!) ---
-class HealthCheckHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Hub Bots Running!")
-
-def start_fake_server():
-    port = int(os.environ.get("PORT", 8080))
-    server = HTTPServer(('0.0.0.0', port), HealthCheckHandler)
-    server.serve_forever()
-
 # --- FUNZIONE PRINCIPALE ---
 async def main():
-    # 1. Avvia il server web in background
-    t = threading.Thread(target=start_fake_server)
-    t.daemon = True
-    t.start()
-    print("🌍 Server Hub avviato.")
-
-    # 2. Configura i bot
+    # 1. Configura i bot
     print("🤖 Configuro AuleBot...")
     bot_aule = aule_logic.setup_bot()
     

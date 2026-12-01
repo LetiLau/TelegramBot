@@ -1,7 +1,7 @@
 # PoliToRoomsBot — Hub Multi-Bot Telegram
 
 Repository dell'hub Telegram (`main_hub.py`) dedicato agli studenti del **Politecnico di Torino**.  
-Il progetto avvia più bot Telegram in parallelo all'interno di un unico processo asincrono, affiancati da un piccolo server HTTP di health-check (`http.server`) utile per il deploy su piattaforme cloud come Render o su VPS.
+Il progetto avvia più bot Telegram in parallelo all'interno di un unico processo asincrono.
 
 ---
 
@@ -40,7 +40,7 @@ Bot con catalogo interattivo tramite bottoni inline per la consultazione e richi
 
 ```text
 TelegramBot/
-├── main_hub.py                 # Entry point: avvia server HTTP + AuleBot + AppuntiBot
+├── main_hub.py                 # Entry point: avvia AuleBot + AppuntiBot in parallelo
 ├── requirements.txt            # Dipendenze Python
 ├── AulePoliBotGitHub.py        # Versione standalone legacy di AuleBot
 ├── aule_bot/
@@ -98,9 +98,6 @@ APPUNTI_BOT=inserisci_token_appunti_bot
 
 # Chat ID Telegram dell'amministratore (usato per /suggest e notifiche ordini)
 ADMIN_ID=inserisci_tuo_chat_id
-
-# Porta per il server HTTP di health-check (opzionale, default: 8080)
-PORT=8080
 ```
 
 | Variabile | Obbligatoria | Descrizione |
@@ -108,7 +105,6 @@ PORT=8080
 | `ROOMS_BOT` | Sì | Token BotFather di **AuleBot**. |
 | `APPUNTI_BOT` | Sì (se usato in `main_hub.py`) | Token BotFather di **AppuntiBot**. |
 | `ADMIN_ID` | Consigliata | Chat ID Telegram dell'admin per ricevere `/suggest` e ordini appunti. |
-| `PORT` | No | Porta su cui ascolta il server HTTP di health-check (default `8080`). |
 | `USEFUL_BOT` / `OCI_*` | Solo se attivo Oracle Worker | Variabili per avvisi Telegram e credenziali OCI (`OCI_USER_ID`, `OCI_TENANCY_ID`, `OCI_FINGERPRINT`, `OCI_REGION`, `OCI_COMPARTMENT_ID`, `OCI_SUBNET_ID`, `OCI_IMAGE_ID`, `OCI_SSH_PUBLIC_KEY`) più `/etc/secrets/oci_key.pem`, necessarie solo se si decommenta `oracle_cloud_worker` in `main_hub.py`. |
 
 ---
@@ -121,4 +117,4 @@ Avvia l'hub completo con:
 python main_hub.py
 ```
 
-All'avvio vedrai in console l'inizializzazione del server HTTP di health-check e il polling parallelo di `AuleBot` e `AppuntiBot`.
+All'avvio vedrai in console la configurazione e il polling parallelo di `AuleBot` e `AppuntiBot`.

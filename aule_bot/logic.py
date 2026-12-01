@@ -11,6 +11,7 @@ TOKEN = os.getenv("ROOMS_BOT")
 ADMIN_ID = os.getenv("ADMIN_ID") 
 
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # --- 🎨 SEZIONE ESTETICA 🎨 ---
 SEPARATORE = "───────────────"
