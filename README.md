@@ -49,7 +49,7 @@ TelegramBot/
 │   ├── utils.py                # Caricamento prese e formattazione HTML dei nomi aula
 │   ├── mappe.py                # Mapping aule -> link Google Maps dei padiglioni
 │   ├── aule_prese.json         # Elenco delle aule con prese elettriche
-│   ├── crawlerAule.py          # Script locale (Selenium) per aggiornare aule_prese.json
+│   ├── crawlerAule.py          # Script locale per aggiornare aule_prese.json da PoLibero
 │   └── testo_help.txt
 ├── appunti_bot/
 │   ├── logic.py                # Router e menu interattivo di AppuntiBot
@@ -124,13 +124,12 @@ All'avvio vedrai in console la configurazione e il polling parallelo di `AuleBot
 
 ## Aggiornamento `aule_prese.json` (solo uso locale)
 
-Lo script `aule_bot/crawlerAule.py` permette di rigenerare `aule_bot/aule_prese.json` da qualsiasi directory senza spostarsi nella cartella `aule_bot/` (salva automaticamente il file accanto a sé).
+Lo script `aule_bot/crawlerAule.py` scarica direttamente l'anagrafica completa delle aule dal bundle di PoLibero (senza passare dal filtro UI, senza Selenium né Chrome e indipendentemente dal giorno della settimana) e aggiorna `aule_bot/aule_prese.json` per la Sede Centrale.
 
-Richiede Google Chrome e due dipendenze extra solo in locale (non incluse in `requirements.txt` per mantenere leggero il deploy su server):
+Usa solo `requests` (già incluso in `requirements.txt`), quindi puoi eseguirlo da qualsiasi directory:
 
 ```bash
-pip install selenium webdriver-manager
 python aule_bot/crawlerAule.py
 ```
 
-Segui le istruzioni interattive nel terminale (selezione di una domenica su Polibero e invio per avviare l'estrazione) e poi fai commit del file `aule_bot/aule_prese.json` aggiornato.
+Al termine mostra le eventuali aule aggiunte o rimosse e salva il file aggiornato pronto per il commit.

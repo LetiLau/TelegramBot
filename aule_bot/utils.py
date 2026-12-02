@@ -24,9 +24,9 @@ def carica_prese():
     global AULE_CON_PRESE
     try:
         # MODIFICA QUI: Usiamo JSON_PATH invece del nome file secco
-        with open(JSON_PATH, 'r') as f:
+        with open(JSON_PATH, 'r', encoding='utf-8') as f:
             lista = json.load(f)
-            AULE_CON_PRESE = set(lista)
+            AULE_CON_PRESE = {a.strip().upper() for a in lista}
             print(f"✅ Utils: Caricate {len(AULE_CON_PRESE)} aule con prese.")
     except Exception as e:
         print(f"⚠️ Utils: Errore caricamento JSON ({e}). Uso set vuoto.")
@@ -37,7 +37,7 @@ def formatta_nome(nome, mostra_icona=True):
     """Applica lo stile definito nella Sezione Estetica in alto"""
     
     # Check Presa
-    ha_presa = (nome in AULE_CON_PRESE) or (f"Aula {nome}" in AULE_CON_PRESE)
+    ha_presa = controlla_presa(nome)
     link_maps = mappe.get_link_aula(nome)
     
     # Preparo il nome (aggiungo eventuale icona link prima)
@@ -56,4 +56,5 @@ def formatta_nome(nome, mostra_icona=True):
     return html
 
 def controlla_presa(nome):
-    return (nome in AULE_CON_PRESE) or (f"Aula {nome}" in AULE_CON_PRESE)
+    nome_norm = nome.strip().upper()
+    return (nome_norm in AULE_CON_PRESE) or (f"AULA {nome_norm}" in AULE_CON_PRESE)
