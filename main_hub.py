@@ -46,6 +46,9 @@ async def main():
         await bot_appunti.updater.start_polling()
 
 
+        print("🔄 Avvio aggiornamento cache aule in background...")
+        cache_task = asyncio.create_task(aule_logic.avvia_cache_background())
+
         # Inietta il task Oracle nell'Event Loop
         #print("☁️ Avvio worker Oracle in background...")
         # NOTA: Ora lanciamo la funzione senza passarle bot_aule!
@@ -55,7 +58,11 @@ async def main():
         print("✅ SISTEMA ONLINE! Premi Ctrl+C per fermare.")
         
         # Mantiene lo script vivo per sempre
-        await asyncio.Event().wait()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cache_task.cancel()
+            await asyncio.gather(cache_task, return_exceptions=True)
 
 if __name__ == "__main__":
     try:

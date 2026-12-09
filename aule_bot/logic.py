@@ -36,7 +36,8 @@ def get_tastiera_azioni():
             InlineKeyboardButton("🔌 Solo Prese", callback_data='prese')
         ],
         [
-            InlineKeyboardButton("🏃‍♂️ Maratona (3h+)", callback_data='maratona')
+            InlineKeyboardButton("🏃‍♂️ Maratona (3h+)", callback_data='maratona'),
+            InlineKeyboardButton("🔄 Aggiorna", callback_data='refresh')
         ]
         # Nota: Non mettiamo Info/Help qui per tenerlo pulito e veloce
     ]
@@ -125,11 +126,10 @@ async def invia_lungo(update, testo):
 async def aule_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.callback_query:
         await update.callback_query.answer()
+    if not scraper.has_valid_cache():
         await update.effective_message.reply_text("🔎 <b>Cerco tutte le aule...</b>", parse_mode='HTML')
-    else:
-        await update.message.reply_text("🔎 <b>Cerco tutte le aule...</b>", parse_mode='HTML')
 
-    dati = scraper.scarica_dati_swas() 
+    dati = await scraper.get_dati_swas()
     
     if not dati:
         await update.effective_message.reply_text("❌ Errore sito Polito.")
@@ -148,12 +148,13 @@ async def aule_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def prese(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.callback_query:
         await update.callback_query.answer()
+    if not scraper.has_valid_cache():
         await update.effective_message.reply_text("🔌 <b>Filtro solo prese...</b>", parse_mode='HTML')
-    else:
-        await update.message.reply_text("🔌 <b>Filtro solo prese...</b>", parse_mode='HTML')
 
-    dati = scraper.scarica_dati_swas()
-    if not dati: return
+    dati = await scraper.get_dati_swas()
+    if not dati:
+        await update.effective_message.reply_text("❌ Errore sito Polito.")
+        return
 
     messaggio = [HEADER_PRESE]
     for orario, lista_aule in dati.items():
@@ -168,11 +169,10 @@ async def prese(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def maratona(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.callback_query:
         await update.callback_query.answer()
+    if not scraper.has_valid_cache():
         await update.effective_message.reply_text("🏃‍♂️ <b>Calcolo Maratona Studio...</b>", parse_mode='HTML')
-    else:
-        await update.message.reply_text("🏃‍♂️ <b>Calcolo Maratona Studio...</b>", parse_mode='HTML')
 
-    dati = scraper.scarica_dati_swas()
+    dati = await scraper.get_dati_swas()
     if not dati or len(dati) < 2:
         await update.effective_message.reply_text("⚠️ Troppe poche fasce orarie oggi.")
         return
@@ -240,6 +240,8 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Usalo quando hai il PC scarico!😉\n\n"
         "🔹 <b>/maratona</b>\n"
         "Mostra le aule che hanno liberi due turni consecutivi (tot. 3h)📚\n\n"
+        "🔹 <b>/aggiorna</b> (o bottone 🔄 Aggiorna)\n"
+        "Forza l'aggiornamento in tempo reale dal sito SWAS (con cooldown di 60 secondi tra un aggiornamento e l'altro) 🔄\n\n"
         "<i>Presto arriveranno nuove funzioni... stay tuned!</i> 🚀"
     )
     # Aggiungiamo i bottoni anche qui per comodità
@@ -279,6 +281,36 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # 3. Guida comandi (che contiene i tasti alla fine)
     await help_cmd(update, context)
 
+async def refresh_dati(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Forza l'aggiornamento dei dati SWAS rispettando il cooldown globale."""
+    query = update.callback_query
+    dati, cooldown = await scraper.forza_aggiornamento_con_cooldown()
+
+    if cooldown > 0:
+        msg = f"⏳ Dati già aggiornati! Riprova tra {cooldown}s."
+        if query:
+            await query.answer(msg)
+        else:
+            await update.effective_message.reply_text(msg)
+        return
+
+    if not dati:
+        msg = "❌ Errore aggiornamento da SWAS."
+        if query:
+            await query.answer(msg, show_alert=True)
+        else:
+            await update.effective_message.reply_text(msg)
+        return
+
+    if query:
+        await query.answer("✅ Dati aggiornati!")
+    await update.effective_message.reply_text(
+        "✅ <b>Dati aggiornati da SWAS!</b>\nScegli cosa visualizzare:",
+        parse_mode='HTML',
+        reply_markup=get_tastiera_azioni(),
+    )
+
+
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Gestisce i click sui bottoni"""
     query = update.callback_query
@@ -290,6 +322,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await prese(update, context)
     elif data == 'maratona':
         await maratona(update, context)
+    elif data == 'refresh':
+        await refresh_dati(update, context)
 
 # --- SETUP ---
 def setup_bot():
@@ -309,8 +343,14 @@ def setup_bot():
     application.add_handler(CommandHandler('aule', aule_all))
     application.add_handler(CommandHandler('prese', prese))
     application.add_handler(CommandHandler('maratona', maratona))
+    application.add_handler(CommandHandler('aggiorna', refresh_dati))
     application.add_handler(CommandHandler('suggest', suggest))
     
     application.add_handler(CallbackQueryHandler(button_handler))
     
     return application
+
+
+async def avvia_cache_background(intervallo: int | None = None):
+    """Avvia il loop di aggiornamento periodico della cache SWAS."""
+    await scraper.loop_aggiornamento_cache(intervallo)

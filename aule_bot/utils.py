@@ -1,9 +1,10 @@
 #################################
 #(Gli attrezzi): Gestisce il JSON delle prese, il Server fantasma per Render e la formattazione del testo.
 ################################
+import functools
 import json
 import os
-from . import mappe 
+from . import mappe
 
 # --- GESTIONE PERCORSI (FIX PER SOTTOCARTELLE) ---
 # Ottiene il percorso assoluto della cartella dove si trova questo file (utils.py)
@@ -31,8 +32,11 @@ def carica_prese():
     except Exception as e:
         print(f"⚠️ Utils: Errore caricamento JSON ({e}). Uso set vuoto.")
         AULE_CON_PRESE = set()
+    finally:
+        formatta_nome.cache_clear()
 
 # --- FORMATTAZIONE TESTO ---
+@functools.lru_cache(maxsize=256)
 def formatta_nome(nome, mostra_icona=True):
     """Applica lo stile definito nella Sezione Estetica in alto"""
     
