@@ -240,7 +240,7 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Usalo quando hai il PC scarico!😉\n\n"
         "🔹 <b>/maratona</b>\n"
         "Mostra le aule che hanno liberi due turni consecutivi (tot. 3h)📚\n\n"
-        "🔹 <b>/aggiorna</b> (o bottone 🔄 Aggiorna)\n"
+        "🔹 <b>/update</b> (oppure <b>/aggiorna</b> o bottone 🔄 Aggiorna)\n"
         "Forza l'aggiornamento in tempo reale dal sito SWAS (con cooldown di 60 secondi tra un aggiornamento e l'altro) 🔄\n\n"
         "<i>Presto arriveranno nuove funzioni... stay tuned!</i> 🚀"
     )
@@ -343,6 +343,7 @@ def setup_bot():
     application.add_handler(CommandHandler('aule', aule_all))
     application.add_handler(CommandHandler('prese', prese))
     application.add_handler(CommandHandler('maratona', maratona))
+    application.add_handler(CommandHandler('update', refresh_dati))
     application.add_handler(CommandHandler('aggiorna', refresh_dati))
     application.add_handler(CommandHandler('suggest', suggest))
     
